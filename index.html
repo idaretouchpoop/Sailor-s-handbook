@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sailor, heed my command!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #faf8f5;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f5f3f0;
+            --bg-hover: #eae7e3;
+            --text-primary: #2d2a26;
+            --text-secondary: #5c5955;
+            --text-muted: #8a8784;
+            --border: #e0dcd7;
+            --accent: #d4a574;
+            --accent-dim: rgba(212, 165, 116, 0.15);
+            --priority-high: #c45c4a;
+            --priority-medium: #c9a227;
+            --priority-low: #5a9a6e;
+            --priority-high-bg: rgba(196, 92, 74, 0.1);
+            --priority-medium-bg: rgba(201, 162, 39, 0.1);
+            --priority-low-bg: rgba(90, 154, 110, 0.1);
+            --success: #5a9a6e;
+            --success-bg: rgba(90, 154, 110, 0.1);
+            --danger: #c45c4a;
+            --danger-bg: rgba(196, 92, 74, 0.1);
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --radius: 8px;
+            --radius-lg: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Serif SC', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px 24px;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header-left h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 4px;
+        }
+
+        .header-left .subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .week-indicator {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Panel Styles */
+        .panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            color: var(--text-muted);
+        }
+
+        .panel-content {
+            padding: 16px;
+            min-height: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        /* Last Week Panel */
+        .last-week-section {
+            margin-bottom: 16px;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            padding-left: 4px;
+        }
+
+        .last-week-item {
+            padding: 10px 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .last-week-item.completed {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .last-week-item.incomplete {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .last-week-item .status-icon {
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .last-week-item .task-text {
+            flex: 1;
+        }
+
+        .empty-message {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+            padding: 24px;
+        }
+
+        /* This Week Tasks */
+        .task-list {
+            min-height: 100px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--border);
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .task-item:active {
+            cursor: grabbing;
+        }
+
+        .task-item.dragging {
+            opacity: 0.5;
+            transform: scale(0.98);
+        }
+
+        .task-item.drag-over {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+        }
+
+        .task-item.priority-high {
+            border-left-color: var(--priority-high);
+        }
+
+        .task-item.priority-medium {
+            border-left-color: var(--priority-medium);
+        }
+
+        .task-item.priority-low {
+            border-left-color: var(--priority-low);
+        }
+
+        .task-item.from-goal {
+            border-left-style: dashed;
+        }
+
+        .task-item.completed .task-text-display {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .task-checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: all 0.2s ease;
+        }
+
+        .task-checkbox:hover {
+            border-color: var(--accent);
+        }
+
+        .task-checkbox.checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .task-checkbox.checked::after {
+            content: '✓';
+            color: var(--bg-primary);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .task-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-text-display {
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .task-text-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.95rem;
+            width: 100%;
+            outline: none;
+            margin-bottom: 4px;
+        }
+
+        .task-note {
+            margin-top: 8px;
+        }
+
+        .task-note textarea {
+            width: 100%;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            padding: 8px;
+            resize: vertical;
+            min-height: 40px;
+            outline: none;
+        }
+
+        .task-note textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .task-note textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .task-date {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .task-date input {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: inherit;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .task-source {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            background: var(--accent-dim);
+            color: var(--accent);
+            border-radius: 3px;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .icon-btn {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .icon-btn.delete:hover {
+            color: var(--priority-high);
+        }
+
+        .priority-selector {
+            display: flex;
+            gap: 4px;
+        }
+
+        .priority-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            opacity: 0.3;
+            transition: all 0.2s ease;
+        }
+
+        .priority-dot:hover,
+        .priority-dot.active {
+            opacity: 1;
+            transform: scale(1.2);
+        }
+
+        .priority-dot.high { background: var(--priority-high); }
+        .priority-dot.medium { background: var(--priority-medium); }
+        .priority-dot.low { background: var(--priority-low); }
+
+        /* Add Task */
+        .add-task-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: transparent;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .add-task-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            transition: all 0.2s ease;
+        }
+
+        .drop-zone.active {
+            border-color: var(--accent);
+            background: var(--accent-dim);
+            color: var(--accent);
+        }
+
+        /* Goals Section */
+        .goals-section {
+            margin-top: 32px;
+        }
+
+        .goals-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .goals-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .goals-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .goal-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .goal-header {
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .goal-expand {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            transition: transform 0.3s ease;
+        }
+
+        .goal-card.expanded .goal-expand {
+            transform: rotate(90deg);
+        }
+
+        .goal-title-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 600;
+            outline: none;
+        }
+
+        .goal-progress {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-bar {
+            width: 100px;
+            height: 6px;
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--success));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            min-width: 40px;
+        }
+
+        .goal-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .goal-content {
+            display: none;
+            border-top: 1px solid var(--border);
+        }
+
+        .goal-card.expanded .goal-content {
+            display: block;
+        }
+
+        .goal-tasks {
+            padding: 16px 20px;
+        }
+
+        .subtask-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border-left: 3px solid var(--border);
+            cursor: grab;
+            transition: all 0.2s ease;
+        }
+
+        .subtask-item:active {
+            cursor: grabbing;
+        }
+
+        .subtask-item.dragging {
+            opacity: 0.5;
+        }
+
+        .subtask-item.priority-high { border-left-color: var(--priority-high); }
+        .subtask-item.priority-medium { border-left-color: var(--priority-medium); }
+        .subtask-item.priority-low { border-left-color: var(--priority-low); }
+
+        .subtask-item.completed .subtask-text-input {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .subtask-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .subtask-text-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+            margin-bottom: 4px;
+        }
+
+        .subtask-note textarea {
+            width: 100%;
+            background: var(--bg-hover);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.8rem;
+            padding: 8px;
+            resize: vertical;
+            min-height: 36px;
+            outline: none;
+            margin-top: 8px;
+        }
+
+        .subtask-note textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .subtask-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .subtask-date input {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            outline: none;
+        }
+
+        .subtask-actions {
+            display: flex;
+            gap: 4px;
+            align-items: flex-start;
+        }
+
+        .drag-handle {
+            cursor: grab;
+            color: var(--text-muted);
+            padding: 4px;
+        }
+
+        .drag-handle:hover {
+            color: var(--text-secondary);
+        }
+
+        /* Add Goal Card */
+        .add-goal-card {
+            padding: 20px;
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .add-goal-card:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .task-item, .subtask-item, .goal-card {
+            animation: fadeIn 0.2s ease;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            .header-left h1 {
+                font-size: 1.5rem;
+            }
+
+            .panel-content {
+                padding: 12px;
+            }
+
+            .goal-header {
+                padding: 14px 16px;
+            }
+
+            .goal-tasks {
+                padding: 12px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <h1>Sailor, heed my command!</h1>
+                <p class="subtitle">no excuses, just execution</p>
+            </div>
+            <div class="week-indicator" id="weekIndicator"></div>
+        </header>
+
+
+        <div class="main-layout">
+            <!-- Last Week Review -->
+            <div class="panel" id="lastWeekPanel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>✨</span> girl slayed last week
+                        <span class="panel-badge" id="lastWeekPercent">—</span>
+                    </div>
+                </div>
+                <div class="panel-content" id="lastWeekContent"></div>
+            </div>
+
+            <!-- This Week Tasks -->
+            <div class="panel" id="thisWeekPanel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span>💅</span> stay humble this week
+                        <span class="panel-badge" id="thisWeekCount">0</span>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="drop-zone" id="dropZone">
+                        drag tasks here to commit to this week
+                    </div>
+                    <div class="task-list" id="thisWeekTasks"></div>
+                    <button class="add-task-btn" onclick="addWeeklyTask()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                        add task
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Long-term Goals -->
+        <div class="goals-section">
+            <div class="goals-header">
+                <h2 class="goals-title">☠️ If you haven't got it sorted by the end of 2026, you're dead.</h2>
+            </div>
+            <div class="goals-container" id="goalsContainer"></div>
+            <div class="add-goal-card" onclick="addGoal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                add goal (no pressure)
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Icons
+        const icons = {
+            chevron: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>`,
+            plus: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+            trash: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>`,
+            grip: `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="2"></circle><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="15" cy="12" r="2"></circle><circle cx="9" cy="18" r="2"></circle><circle cx="15" cy="18" r="2"></circle></svg>`,
+            check: `✓`,
+            cross: `✗`
+        };
+
+        // Data structure
+        let data = {
+            years: {},
+            currentYear: null,
+            weeklyTasks: {}, // { "2026-W01": { tasks: [], lastWeek: [] } }
+            currentWeek: null
+        };
+
+        // Week utilities
+        function getWeekNumber(date) {
+            const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+            const dayNum = d.getUTCDay() || 7;
+            d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+            return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+        }
+
+        function getWeekRange(weekStr) {
+            const [year, week] = weekStr.split('-W').map(Number);
+            const jan1 = new Date(year, 0, 1);
+            const days = (week - 1) * 7;
+            const weekStart = new Date(jan1);
+            weekStart.setDate(jan1.getDate() + days - (jan1.getDay() || 7) + 1);
+            const weekEnd = new Date(weekStart);
+            weekEnd.setDate(weekStart.getDate() + 6);
+            return { start: weekStart, end: weekEnd };
+        }
+
+        function formatDateRange(weekStr) {
+            const { start, end } = getWeekRange(weekStr);
+            const formatDate = d => `${d.getMonth() + 1}/${d.getDate()}`;
+            return `${formatDate(start)} - ${formatDate(end)}`;
+        }
+
+        function getPreviousWeek(weekStr) {
+            const { start } = getWeekRange(weekStr);
+            const prevWeekDate = new Date(start);
+            prevWeekDate.setDate(prevWeekDate.getDate() - 7);
+            return getWeekNumber(prevWeekDate);
+        }
+
+        // Initialize
+        function loadData() {
+            const saved = localStorage.getItem('goalTrackerV2');
+            if (saved) {
+                data = JSON.parse(saved);
+            } else {
+                const currentYear = new Date().getFullYear();
+                data.years[currentYear] = [];
+                data.currentYear = currentYear;
+            }
+            
+            // Update current week
+            const today = new Date();
+            const currentWeek = getWeekNumber(today);
+            
+            // Check if week changed - archive last week's tasks
+            if (data.currentWeek && data.currentWeek !== currentWeek) {
+                archiveLastWeek(data.currentWeek, currentWeek);
+            }
+            
+            data.currentWeek = currentWeek;
+            
+            // Initialize current week if needed
+            if (!data.weeklyTasks[currentWeek]) {
+                data.weeklyTasks[currentWeek] = { tasks: [], lastWeek: [] };
+            }
+            
+            saveData();
+            render();
+        }
+
+        function archiveLastWeek(oldWeek, newWeek) {
+            const oldWeekData = data.weeklyTasks[oldWeek];
+            if (!oldWeekData) return;
+            
+            const completed = [];
+            const incomplete = [];
+            
+            oldWeekData.tasks.forEach(task => {
+                if (task.completed) {
+                    completed.push({ ...task });
+                } else {
+                    incomplete.push({ ...task, carryOver: true });
+                }
+            });
+            
+            // Initialize new week
+            if (!data.weeklyTasks[newWeek]) {
+                data.weeklyTasks[newWeek] = { tasks: [], lastWeek: [] };
+            }
+            
+            // Store last week's results
+            data.weeklyTasks[newWeek].lastWeek = { completed, incomplete };
+            
+            // Carry over incomplete tasks
+            incomplete.forEach(task => {
+                task.id = generateId();
+                task.completed = false;
+                data.weeklyTasks[newWeek].tasks.push(task);
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('goalTrackerV2', JSON.stringify(data));
+        }
+
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+
+        // Render functions
+        function render() {
+            renderWeekIndicator();
+            renderLastWeek();
+            renderThisWeek();
+            renderGoals();
+        }
+
+        function renderWeekIndicator() {
+            const indicator = document.getElementById('weekIndicator');
+            indicator.textContent = `本周: ${formatDateRange(data.currentWeek)}`;
+        }
+
+        function renderLastWeek() {
+            const container = document.getElementById('lastWeekContent');
+            const percentBadge = document.getElementById('lastWeekPercent');
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const lastWeekData = weekData?.lastWeek;
+            
+            if (!lastWeekData || (!lastWeekData.completed?.length && !lastWeekData.incomplete?.length)) {
+                container.innerHTML = `<div class="empty-message">fresh start, no history yet</div>`;
+                percentBadge.textContent = '—';
+                return;
+            }
+            
+            const completedCount = lastWeekData.completed?.length || 0;
+            const incompleteCount = lastWeekData.incomplete?.length || 0;
+            const total = completedCount + incompleteCount;
+            const percent = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+            percentBadge.textContent = `${percent}%`;
+            
+            let html = '';
+            
+            if (lastWeekData.completed?.length) {
+                html += `
+                    <div class="last-week-section">
+                        <div class="section-label">nailed it</div>
+                        ${lastWeekData.completed.map(task => `
+                            <div class="last-week-item completed">
+                                <span class="status-icon">${icons.check}</span>
+                                <span class="task-text">${escapeHtml(task.text)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            if (lastWeekData.incomplete?.length) {
+                html += `
+                    <div class="last-week-section">
+                        <div class="section-label">didn't happen (moved to this week)</div>
+                        ${lastWeekData.incomplete.map(task => `
+                            <div class="last-week-item incomplete">
+                                <span class="status-icon">${icons.cross}</span>
+                                <span class="task-text">${escapeHtml(task.text)}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function renderThisWeek() {
+            const container = document.getElementById('thisWeekTasks');
+            const countBadge = document.getElementById('thisWeekCount');
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const tasks = weekData?.tasks || [];
+            
+            // Sort by date
+            const sortedTasks = [...tasks].sort((a, b) => {
+                if (!a.date) return 1;
+                if (!b.date) return -1;
+                return new Date(a.date) - new Date(b.date);
+            });
+            
+            const completedCount = tasks.filter(t => t.completed).length;
+            const totalCount = tasks.length;
+            const percent = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+            countBadge.textContent = `${percent}%`;
+            
+            if (tasks.length === 0) {
+                container.innerHTML = `<div class="empty-message">nothing yet... suspicious</div>`;
+                return;
+            }
+            
+            container.innerHTML = sortedTasks.map(task => `
+                <div class="task-item ${task.completed ? 'completed' : ''} priority-${task.priority || 'medium'} ${task.fromGoal ? 'from-goal' : ''}" 
+                     data-id="${task.id}" draggable="false">
+                    <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+                         onclick="toggleWeeklyTask('${task.id}')"></div>
+                    <div class="task-main">
+                        <input type="text" class="task-text-input" value="${escapeHtml(task.text)}" 
+                               onchange="updateWeeklyTask('${task.id}', 'text', this.value)"
+                               placeholder="what needs to happen?">
+                        <div class="task-meta">
+                            <div class="task-date">
+                                <input type="date" value="${task.date || ''}" 
+                                       onchange="updateWeeklyTask('${task.id}', 'date', this.value)">
+                            </div>
+                            ${task.fromGoal ? `<span class="task-source">from: ${escapeHtml(task.goalTitle || 'big goal')}</span>` : ''}
+                        </div>
+                        <div class="task-note">
+                            <textarea placeholder="notes, thoughts, chaos..." 
+                                      onchange="updateWeeklyTask('${task.id}', 'note', this.value)">${escapeHtml(task.note || '')}</textarea>
+                        </div>
+                    </div>
+                    <div class="task-actions">
+                        <div class="priority-selector">
+                            <div class="priority-dot high ${task.priority === 'high' ? 'active' : ''}" 
+                                 onclick="updateWeeklyTask('${task.id}', 'priority', 'high')" title="高优先级"></div>
+                            <div class="priority-dot medium ${task.priority === 'medium' || !task.priority ? 'active' : ''}" 
+                                 onclick="updateWeeklyTask('${task.id}', 'priority', 'medium')" title="中优先级"></div>
+                            <div class="priority-dot low ${task.priority === 'low' ? 'active' : ''}" 
+                                 onclick="updateWeeklyTask('${task.id}', 'priority', 'low')" title="低优先级"></div>
+                        </div>
+                        <button class="icon-btn delete" onclick="deleteWeeklyTask('${task.id}')" title="删除">
+                            ${icons.trash}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalsContainer');
+            const goals = data.years[data.currentYear] || [];
+            
+            if (goals.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+            
+            container.innerHTML = goals.map(goal => {
+                const completedTasks = goal.tasks?.filter(t => t.completed).length || 0;
+                const totalTasks = goal.tasks?.length || 0;
+                const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+                
+                // Sort tasks by date
+                const sortedTasks = [...(goal.tasks || [])].sort((a, b) => {
+                    if (!a.date) return 1;
+                    if (!b.date) return -1;
+                    return new Date(a.date) - new Date(b.date);
+                });
+                
+                return `
+                    <div class="goal-card ${goal.expanded ? 'expanded' : ''}" data-goal-id="${goal.id}">
+                        <div class="goal-header" onclick="toggleGoal('${goal.id}')">
+                            <div class="goal-expand">${icons.chevron}</div>
+                            <input type="text" class="goal-title-input" value="${escapeHtml(goal.title)}" 
+                                   onclick="event.stopPropagation()" 
+                                   onchange="updateGoalTitle('${goal.id}', this.value)"
+                                   placeholder="the big scary thing">
+                            <div class="goal-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress}%"></div>
+                                </div>
+                                <span class="progress-text">${progress}%</span>
+                            </div>
+                            <div class="goal-actions">
+                                <button class="icon-btn delete" onclick="event.stopPropagation(); deleteGoal('${goal.id}')" title="删除目标">
+                                    ${icons.trash}
+                                </button>
+                            </div>
+                        </div>
+                        <div class="goal-content">
+                            <div class="goal-tasks">
+                                ${sortedTasks.map(task => `
+                                    <div class="subtask-item ${task.completed ? 'completed' : ''} priority-${task.priority || 'medium'}" 
+                                         data-task-id="${task.id}" data-goal-id="${goal.id}" draggable="true">
+                                        <div class="drag-handle" title="拖到本周任务">${icons.grip}</div>
+                                        <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+                                             onclick="toggleSubtask('${goal.id}', '${task.id}')"></div>
+                                        <div class="subtask-main">
+                                            <input type="text" class="subtask-text-input" value="${escapeHtml(task.text)}" 
+                                                   onchange="updateSubtask('${goal.id}', '${task.id}', 'text', this.value)"
+                                                   placeholder="break it down">
+                                            <div class="subtask-meta">
+                                                <div class="subtask-date">
+                                                    <input type="date" value="${task.date || ''}" 
+                                                           onchange="updateSubtask('${goal.id}', '${task.id}', 'date', this.value)">
+                                                </div>
+                                            </div>
+                                            <div class="subtask-note">
+                                                <textarea placeholder="notes, links, whatever..."
+                                                          onchange="updateSubtask('${goal.id}', '${task.id}', 'note', this.value)">${escapeHtml(task.note || '')}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="subtask-actions">
+                                            <div class="priority-selector">
+                                                <div class="priority-dot high ${task.priority === 'high' ? 'active' : ''}" 
+                                                     onclick="updateSubtask('${goal.id}', '${task.id}', 'priority', 'high')"></div>
+                                                <div class="priority-dot medium ${task.priority === 'medium' || !task.priority ? 'active' : ''}" 
+                                                     onclick="updateSubtask('${goal.id}', '${task.id}', 'priority', 'medium')"></div>
+                                                <div class="priority-dot low ${task.priority === 'low' ? 'active' : ''}" 
+                                                     onclick="updateSubtask('${goal.id}', '${task.id}', 'priority', 'low')"></div>
+                                            </div>
+                                            <button class="icon-btn delete" onclick="deleteSubtask('${goal.id}', '${task.id}')" title="删除">
+                                                ${icons.trash}
+                                            </button>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                                <button class="add-task-btn" onclick="addSubtask('${goal.id}')">
+                                    ${icons.plus} add step
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            // Setup drag and drop
+            setupDragAndDrop();
+        }
+
+        // Utility functions
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Weekly task functions
+        function addWeeklyTask() {
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const newTask = {
+                id: generateId(),
+                text: '',
+                date: '',
+                priority: 'medium',
+                completed: false,
+                note: '',
+                fromGoal: false
+            };
+            weekData.tasks.push(newTask);
+            saveData();
+            renderThisWeek();
+            
+            setTimeout(() => {
+                const input = document.querySelector(`[data-id="${newTask.id}"] .task-text-input`);
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function updateWeeklyTask(taskId, field, value) {
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const task = weekData.tasks.find(t => t.id === taskId);
+            if (task) {
+                task[field] = value;
+                saveData();
+                if (field === 'priority' || field === 'date') {
+                    renderThisWeek();
+                }
+            }
+        }
+
+        function toggleWeeklyTask(taskId) {
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const task = weekData.tasks.find(t => t.id === taskId);
+            if (task) {
+                task.completed = !task.completed;
+                saveData();
+                renderThisWeek();
+            }
+        }
+
+        function deleteWeeklyTask(taskId) {
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const index = weekData.tasks.findIndex(t => t.id === taskId);
+            if (index > -1) {
+                weekData.tasks.splice(index, 1);
+                saveData();
+                renderThisWeek();
+            }
+        }
+
+        // Goal functions
+        function addGoal() {
+            if (!data.years[data.currentYear]) {
+                data.years[data.currentYear] = [];
+            }
+            const newGoal = {
+                id: generateId(),
+                title: '',
+                expanded: true,
+                tasks: []
+            };
+            data.years[data.currentYear].push(newGoal);
+            saveData();
+            renderGoals();
+            
+            setTimeout(() => {
+                const input = document.querySelector(`[data-goal-id="${newGoal.id}"] .goal-title-input`);
+                if (input) input.focus();
+            }, 50);
+        }
+
+        function updateGoalTitle(goalId, title) {
+            const goals = data.years[data.currentYear];
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.title = title;
+                saveData();
+            }
+        }
+
+        function toggleGoal(goalId) {
+            const goals = data.years[data.currentYear];
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                goal.expanded = !goal.expanded;
+                saveData();
+                renderGoals();
+            }
+        }
+
+        function deleteGoal(goalId) {
+            if (confirm('delete this goal? (it\'s okay to let go)')) {
+                const goals = data.years[data.currentYear];
+                const index = goals.findIndex(g => g.id === goalId);
+                if (index > -1) {
+                    goals.splice(index, 1);
+                    saveData();
+                    renderGoals();
+                }
+            }
+        }
+
+        // Subtask functions
+        function addSubtask(goalId) {
+            const goals = data.years[data.currentYear];
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                const newTask = {
+                    id: generateId(),
+                    text: '',
+                    date: '',
+                    priority: 'medium',
+                    completed: false,
+                    note: ''
+                };
+                goal.tasks.push(newTask);
+                saveData();
+                renderGoals();
+                
+                setTimeout(() => {
+                    const input = document.querySelector(`[data-task-id="${newTask.id}"] .subtask-text-input`);
+                    if (input) input.focus();
+                }, 50);
+            }
+        }
+
+        function updateSubtask(goalId, taskId, field, value) {
+            const goals = data.years[data.currentYear];
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                const task = goal.tasks.find(t => t.id === taskId);
+                if (task) {
+                    task[field] = value;
+                    saveData();
+                    if (field === 'priority' || field === 'date') {
+                        renderGoals();
+                    }
+                }
+            }
+        }
+
+        function toggleSubtask(goalId, taskId) {
+            const goals = data.years[data.currentYear];
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                const task = goal.tasks.find(t => t.id === taskId);
+                if (task) {
+                    task.completed = !task.completed;
+                    saveData();
+                    renderGoals();
+                }
+            }
+        }
+
+        function deleteSubtask(goalId, taskId) {
+            const goals = data.years[data.currentYear];
+            const goal = goals.find(g => g.id === goalId);
+            if (goal) {
+                const index = goal.tasks.findIndex(t => t.id === taskId);
+                if (index > -1) {
+                    goal.tasks.splice(index, 1);
+                    saveData();
+                    renderGoals();
+                }
+            }
+        }
+
+        // Drag and Drop
+        function setupDragAndDrop() {
+            const dropZone = document.getElementById('dropZone');
+            const subtasks = document.querySelectorAll('.subtask-item[draggable="true"]');
+            
+            subtasks.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+            
+            dropZone.addEventListener('dragover', handleDragOver);
+            dropZone.addEventListener('dragleave', handleDragLeave);
+            dropZone.addEventListener('drop', handleDrop);
+        }
+
+        let draggedItem = null;
+
+        function handleDragStart(e) {
+            draggedItem = {
+                taskId: this.dataset.taskId,
+                goalId: this.dataset.goalId
+            };
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'copy';
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'copy';
+            this.classList.add('active');
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('active');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('active');
+            
+            if (!draggedItem) return;
+            
+            // Find the source task
+            const goals = data.years[data.currentYear];
+            const sourceGoal = goals.find(g => g.id === draggedItem.goalId);
+            if (!sourceGoal) return;
+            
+            const sourceTask = sourceGoal.tasks.find(t => t.id === draggedItem.taskId);
+            if (!sourceTask) return;
+            
+            // Create a copy in weekly tasks
+            const weekData = data.weeklyTasks[data.currentWeek];
+            const newTask = {
+                id: generateId(),
+                text: sourceTask.text,
+                date: sourceTask.date,
+                priority: sourceTask.priority,
+                completed: false,
+                note: sourceTask.note || '',
+                fromGoal: true,
+                goalTitle: sourceGoal.title,
+                sourceGoalId: sourceGoal.id,
+                sourceTaskId: sourceTask.id
+            };
+            
+            weekData.tasks.push(newTask);
+            saveData();
+            renderThisWeek();
+            
+            draggedItem = null;
+        }
+
+        // Initialize app
+        loadData();
+    </script>
+</body>
+</html>
